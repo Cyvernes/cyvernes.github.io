@@ -58,15 +58,20 @@
             <div class="exercise-tabs" id="exercise-tabs" role="tablist" aria-label="Choisir un exercice" data-i18n-aria-label="tabs-label"></div>
             <div id="timed-controls" class="timed-controls" hidden>
                 <span id="challenge-date" hidden></span>
-                <span><span data-i18n="timer">Chrono</span> · <span id="exercise-timer" role="timer" aria-label="Temps de jeu">00:00</span></span>
+                <span class="timer-stack">
+                    <span><span class="phone-hidden"><span data-i18n="timer">Chrono</span> · </span><span id="exercise-timer" role="timer" aria-label="Temps de jeu">00:00</span></span>
+                    <span id="best-time" class="best-time"></span>
+                    <span id="target-time" class="best-time target-time" hidden></span>
+                </span>
+                <button type="button" id="share-graph" class="reset-button share-button" title="Partager un lien vers ce graphe" data-i18n-title="share-label"><svg class="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="share-text phone-hidden" data-i18n="share">Partager</span></button>
                 <div id="random-controls" class="random-controls" hidden>
                     <fieldset class="random-sizes">
-                        <legend data-i18n="random-size">Nombre de boutons</legend>
+                        <legend class="phone-hidden" data-i18n="random-size">Nombre de boutons</legend>
                         <label><input class="sr-only" type="radio" name="random-size" value="7" checked><span>7</span></label>
                         <label><input class="sr-only" type="radio" name="random-size" value="9"><span>9</span></label>
                         <label><input class="sr-only" type="radio" name="random-size" value="12"><span>12</span></label>
                     </fieldset>
-                    <button type="button" id="new-graph" class="reset-button" title="Tirer un nouveau graphe et remettre le chrono à zéro" data-i18n="new-graph" data-i18n-title="new-graph-title">Nouveau graphe</button>
+                    <button type="button" id="new-graph" class="reset-button" title="Tirer un nouveau graphe et remettre le chrono à zéro" data-i18n-title="new-graph-title"><span class="new-graph-icon" aria-hidden="true">↻</span><span class="phone-hidden" data-i18n="new-graph">Nouveau graphe</span></button>
                 </div>
             </div>
             <p id="first-steps" class="first-steps" role="status" aria-live="polite" hidden></p>
@@ -88,10 +93,10 @@
 
                     <div class="tablet-actions">
                         <div class="reset-actions" role="group" aria-label="Remise à zéro" data-i18n-aria-label="reset-group">
-                            <button type="button" id="reset-buttons" class="reset-button" title="Remettre tous les boutons au naturel, sans effacer vos flèches" data-i18n-title="reset-buttons-title"><span aria-hidden="true">↺</span> <span data-i18n="reset-buttons">Réinitialiser les boutons</span></button>
-                            <button type="button" id="clear-edges" class="reset-button" disabled><svg class="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 3 7 7-11 11H6l-4-4L14 3Z"/><path d="m8 9 7 7M10 21h11"/></svg> <span data-i18n="clear-edges">Effacer les flèches</span></button>
+                            <button type="button" id="reset-buttons" class="reset-button" title="Remettre tous les boutons au naturel, sans effacer vos flèches" data-i18n-title="reset-buttons-title"><span aria-hidden="true">↺</span> <span class="full-label" data-i18n="reset-buttons">Réinitialiser les boutons</span><span class="short-label" data-i18n="reset-buttons-short">Boutons</span></button>
+                            <button type="button" id="clear-edges" class="reset-button" title="Effacer toutes les flèches, sans modifier les boutons" data-i18n-title="clear-edges-title" disabled><svg class="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 3 7 7-11 11H6l-4-4L14 3Z"/><path d="m8 9 7 7M10 21h11"/></svg> <span class="full-label" data-i18n="clear-edges">Effacer les flèches</span><span class="short-label" data-i18n="clear-edges-short">Flèches</span></button>
                         </div>
-                        <button type="button" id="check-edges" class="check-button"><span data-i18n="check-edges">Vérifier mes flèches</span> <span aria-hidden="true">→</span></button>
+                        <button type="button" id="check-edges" class="check-button"><span class="full-label" data-i18n="check-edges">Vérifier mes flèches</span><span class="short-label" data-i18n="check-edges-short">Vérifier</span> <span aria-hidden="true">→</span></button>
                     </div>
         </section>
         <aside id="help-panel" class="help-panel" aria-label="Aide du jeu" data-i18n-aria-label="help-label" hidden>

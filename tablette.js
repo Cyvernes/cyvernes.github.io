@@ -12,7 +12,7 @@
         'clear-edges', 'check-edges', 'feedback', 'announcement',
         'game-hud', 'open-help', 'close-help', 'help-panel',
         'close-result', 'result-panel', 'expand-help', 'help-content',
-        'timed-controls', 'exercise-timer', 'challenge-date', 'random-controls', 'new-graph',
+        'timed-controls', 'exercise-timer', 'best-time', 'target-time', 'share-graph', 'challenge-date', 'random-controls', 'new-graph',
         'language-toggle', 'back-link'
     ].map(id => [id, byId(id)]));
 
@@ -89,7 +89,7 @@
     // Only the true causal model affects the lights. A learner's arrows never do.
     const exercises = [...model.exercises];
     const freshSession = exercise => restoreDailyResult(exercise, { states: model.createNodeStates(exercise), edges: [],
-        feedback: null, elapsed: 0, startedAt: null, dailyStartedAt: null });
+        feedback: null, elapsed: 0, startedAt: null, dailyStartedAt: null, started: false, record: null, target: null });
     const sessions = new Map(exercises.map(exercise => [exercise.id, freshSession(exercise)]));
     const nodeElements = new Map();
     const tabElements = new Map();
@@ -159,17 +159,189 @@
         return current;
     }
 
+    // Returns true when this call stored the day's first success.
     function saveDailyResult() {
         const current = session();
-        if (activeExercise.id !== 'daily' || !current.feedback?.correct) return;
+        if (activeExercise.id !== 'daily' || !current.feedback?.correct) return false;
         try {
             // Keep the first success of the day, as the first start is kept.
             const key = dailyResultKey(activeExercise.seed);
             if (localStorage.getItem(key) === null) {
                 localStorage.setItem(key, JSON.stringify({ elapsed: current.elapsed, edges: current.edges }));
+                return true;
             }
         } catch {
             // Without storage, the result stays visible until the page is closed.
+        }
+        return false;
+    }
+
+    // Best times, kept in the browser: one per size of random graph (7, 9, 12)
+    // and one for the daily challenge (its first success of each day).
+    function bestKey() {
+        return `tablette.best.${activeExercise.id === 'daily' ? 'daily' : `random-${activeExercise.nodes.length}`}`;
+    }
+
+    // Best time in ms, null if none yet, undefined if storage is unavailable.
+    function readBest() {
+        try {
+            const value = localStorage.getItem(bestKey());
+            if (value === null) return null;
+            const best = Number(value);
+            return Number.isFinite(best) && best >= 0 ? best : null;
+        } catch {
+            return undefined;
+        }
+    }
+
+    // Records the time of a success. Times are compared as displayed (whole seconds).
+    function updateBest(elapsed) {
+        const previous = readBest();
+        if (previous === undefined) return null;
+        const isNew = previous === null || Math.floor(elapsed / 1000) < Math.floor(previous / 1000);
+        if (isNew) {
+            try {
+                localStorage.setItem(bestKey(), String(Math.round(elapsed)));
+            } catch {
+                return null;
+            }
+        }
+        return { previous, isNew };
+    }
+
+    function formatTime(elapsed) {
+        const seconds = Math.floor(elapsed / 1000);
+        return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
+    // Time left before the next daily challenge (midnight in Paris), shown after a success.
+    function updateCountdown() {
+        const element = ui.feedback.querySelector('.daily-countdown');
+        if (!element) return;
+        const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit',
+            second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Date.now()));
+        const part = type => Number(parts.find(item => item.type === type).value);
+        const left = Math.max(0, 86400 - (part('hour') * 3600 + part('minute') * 60 + part('second')));
+        const pad = value => String(value).padStart(2, '0');
+        element.textContent = t('result-countdown', { time: `${pad(Math.floor(left / 3600))}:${pad(Math.floor(left / 60) % 60)}:${pad(left % 60)}` });
+    }
+
+    function renderBest() {
+        const element = ui['best-time'];
+        if (!activeExercise.timed) { element.textContent = ''; return; }
+        const best = readBest();
+        element.textContent = `${t('best-time')} · ${typeof best === 'number' ? formatTime(best) : '--:--'}`;
+        element.classList.toggle('is-new', session().feedback?.correct === true && session().record?.isNew === true);
+        // Time to beat, received with a shared link.
+        const target = activeExercise.timed ? session().target : null;
+        ui['target-time'].hidden = target === null;
+        ui['target-time'].textContent = target === null ? '' : `${t('target-time')} · ${formatTime(target)}`;
+    }
+
+    // A shared link names the graph: ?graph=<size>-<seed in base 36> for « Pour s'amuser »,
+    // ?graph=daily-<YYYYMMDD> for the daily challenge, plus &time=<seconds> after a success.
+    // The graph is generated again from its seed: no server is needed.
+    function shareData() {
+        const current = session();
+        const solved = current.feedback?.correct === true;
+        const time = formatTime(current.elapsed);
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        const daily = activeExercise.id === 'daily';
+        url.searchParams.set('graph', daily ? `daily-${activeExercise.seed}` : `${activeExercise.nodes.length}-${activeExercise.seed.toString(36)}`);
+        if (solved) url.searchParams.set('time', String(Math.floor(current.elapsed / 1000)));
+        const text = daily
+            ? t(solved ? 'share-daily-time' : 'share-daily', { date: challengeDate(activeExercise.seed), time })
+            : t(solved ? 'share-random-time' : 'share-random', { time });
+        return { url: url.href, text };
+    }
+
+    function copyWithSelection(text) {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch {
+            copied = false;
+        }
+        field.remove();
+        return copied;
+    }
+
+    // Phones open their share menu; elsewhere the message and link are copied.
+    async function share(button) {
+        const { url, text } = shareData();
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            try {
+                await navigator.share({ title: lookup('title') ?? document.title, text, url });
+                return;
+            } catch (error) {
+                if (error?.name === 'AbortError') return;
+            }
+        }
+        let copied = false;
+        try {
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            copied = true;
+        } catch {
+            copied = copyWithSelection(`${text} ${url}`);
+        }
+        if (!copied) {
+            window.prompt(t('share-prompt'), url);
+            return;
+        }
+        const label = button.querySelector('.share-text') ?? button;
+        const key = label.dataset.i18n ?? button.dataset.label;
+        label.textContent = t('share-copied');
+        // Visible even when the label is hidden (icon-only button on phones).
+        button.classList.add('is-copied');
+        announce(t('share-copied'));
+        clearTimeout(button.copiedTimer);
+        button.copiedTimer = setTimeout(() => {
+            button.classList.remove('is-copied');
+            if (button.isConnected) label.textContent = t(key);
+        }, 2000);
+    }
+
+    // Opens the graph named by a shared link, then removes it from the address
+    // so that a reload or a later share does not bring it back.
+    function openSharedLink() {
+        let params;
+        try {
+            params = new URL(window.location.href).searchParams;
+        } catch {
+            return;
+        }
+        const graph = params.get('graph');
+        if (!graph) return;
+        const seconds = Number(params.get('time'));
+        const target = params.has('time') && Number.isSafeInteger(seconds) && seconds >= 0 && seconds < 360000 ? seconds * 1000 : null;
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('graph');
+            url.searchParams.delete('time');
+            history.replaceState(history.state, '', url.href);
+        } catch {
+            // Address not writable (file opened directly): no consequence.
+        }
+        const random = /^(7|9|12)-([0-9a-z]{1,7})$/i.exec(graph);
+        const daily = /^daily-(\d{8})$/.exec(graph);
+        if (random) {
+            const seed = parseInt(random[2], 36);
+            if (seed > 0xffffffff) return;
+            activeExercise = replaceExercise(model.createRandomExercise(seed, Number(random[1])));
+            ui['random-controls'].querySelector(`input[value="${random[1]}"]`).checked = true;
+            session().target = target;
+        } else if (daily) {
+            activeExercise = exercises.find(exercise => exercise.id === 'daily');
+            // A time from another day's challenge means nothing for today's graph.
+            if (Number(daily[1]) === activeExercise.seed) session().target = target;
         }
     }
 
@@ -186,7 +358,13 @@
         }
     }
 
-    function startDailyClock() {
+    // Both timed exercises start their clock at the first gesture on a button,
+    // not when the graph appears.
+    function startClock() {
+        if (activeExercise.id === 'random' && !session().started) {
+            session().started = true;
+            syncClock();
+        }
         if (activeExercise.id !== 'daily' || session().dailyStartedAt !== null) return;
         session().dailyStartedAt = dailyStart(activeExercise.seed, Date.now());
         syncClock();
@@ -198,12 +376,11 @@
             if (current.dailyStartedAt !== null && !current.feedback?.correct) {
                 current.elapsed = Math.max(current.elapsed, Date.now() - current.dailyStartedAt);
             }
-        } else if (activeExercise.timed && !document.hidden && !current.feedback?.correct) {
+        } else if (activeExercise.timed && current.started && !document.hidden && !current.feedback?.correct) {
             if (current.startedAt === null) current.startedAt = performance.now();
         } else pauseClock();
         const elapsed = current.elapsed + (current.startedAt === null ? 0 : performance.now() - current.startedAt);
-        const seconds = Math.floor(elapsed / 1000);
-        ui['exercise-timer'].textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        ui['exercise-timer'].textContent = formatTime(elapsed);
         ui['exercise-timer'].setAttribute('aria-label', t(current.feedback?.correct ? 'timer-final' : 'timer-running'));
     }
 
@@ -228,7 +405,23 @@
         ui['draft-edge'].setAttribute('hidden', '');
     }
 
+    // Two groups of tabs, separated by a vertical line: the levels that simulate
+    // the physical tablet, then the timed games. The groups are only visual:
+    // the tabs stay in a single tablist.
     function createTabs() {
+        const groups = {};
+        for (const name of ['learn', 'play']) {
+            const group = document.createElement('div');
+            group.className = 'tab-group';
+            group.dataset.group = name;
+            group.setAttribute('role', 'presentation');
+            const tabs = document.createElement('div');
+            tabs.className = 'tab-group-tabs';
+            tabs.setAttribute('role', 'presentation');
+            group.append(tabs);
+            ui['exercise-tabs'].append(group);
+            groups[name] = tabs;
+        }
         exercises.forEach(exercise => {
             const button = document.createElement('button');
             button.type = 'button';
@@ -237,15 +430,18 @@
             button.setAttribute('role', 'tab');
             button.setAttribute('aria-controls', 'exercise-panel');
             const label = document.createElement('span');
-            label.className = 'tab-label';
+            label.className = 'tab-label full-label';
+            // Shorter name for phones, so that the six tabs fit on one row.
+            const short = document.createElement('span');
+            short.className = 'tab-label short-label';
             const done = document.createElement('span');
             done.className = 'tab-done';
             done.textContent = '✓';
             done.setAttribute('aria-hidden', 'true');
-            button.append(label, done);
+            button.append(label, short, done);
             button.addEventListener('click', () => selectExercise(exercises.find(item => item.id === exercise.id)));
             tabElements.set(exercise.id, button);
-            ui['exercise-tabs'].append(button);
+            groups[exercise.timed ? 'play' : 'learn'].append(button);
         });
     }
 
@@ -253,10 +449,12 @@
         exercises.forEach((exercise, index) => {
             const button = tabElements.get(exercise.id);
             const selected = exercise === activeExercise;
-            const solved = sessions.get(exercise.id).feedback?.correct === true;
+            // « Pour s'amuser » can be replayed endlessly: there is nothing to tick off.
+            const solved = exercise.id !== 'random' && sessions.get(exercise.id).feedback?.correct === true;
             const label = exerciseText(exercise, 'label');
             button.setAttribute('aria-selected', String(selected));
-            button.querySelector('.tab-label').textContent = label;
+            button.querySelector('.full-label').textContent = label;
+            button.querySelector('.short-label').textContent = lookup(`exercise-${exercise.id}-short`) ?? label;
             button.setAttribute('aria-label', t('tab-label', { number: index + 1, label, count: exercise.nodes.length })
                 + (solved ? t('tab-solved') : ''));
             button.querySelector('.tab-done').hidden = !solved;
@@ -352,6 +550,7 @@
         ui['challenge-date'].hidden = exercise.id !== 'daily';
         ui['random-controls'].hidden = exercise.id !== 'random';
         syncClock();
+        renderBest();
         ui['result-panel'].hidden = true;
         ui.board.dataset.exercise = exercise.id;
         ui['exercise-panel'].setAttribute('aria-labelledby', `tab-${exercise.id}`);
@@ -453,7 +652,7 @@
 
     function handleLightClick(event, id) {
         if (event.detail !== 0 && performance.now() < ignoreClickUntil) return;
-        startDailyClock();
+        startClock();
         // Keyboard and assistive-technology clicks need no double-click delay.
         if (event.detail === 0) { changeValue(id); return; }
         // Count taps ourselves: touch devices do not consistently emit dblclick.
@@ -471,7 +670,7 @@
 
     function beginDrag(event, id) {
         if (drag || event.button !== 0 || event.isPrimary === false) return;
-        startDailyClock();
+        startClock();
         drag = { from: id, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
         if (event.isTrusted) {
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -757,30 +956,101 @@
         if (!result) ui['result-panel'].hidden = true;
         ui.feedback.replaceChildren();
         ui.feedback.classList.toggle('is-correct', result?.correct === true);
+        ui.feedback.classList.toggle('is-timed', result?.correct === true && activeExercise.timed === true);
+        // Outcome of the check, used by the stylesheet (gold title for a new record).
+        const record = result?.correct && activeExercise.timed ? session().record : null;
+        const beaten = record?.isNew === true && record.previous !== null;
+        ui['result-panel'].dataset.outcome = !result ? '' : !result.correct ? 'incorrect' : beaten ? 'record' : 'correct';
         if (!result) return;
         const heading = document.createElement('strong');
         heading.id = 'result-title';
         heading.textContent = t(result.correct ? 'result-correct' : 'result-incorrect');
-        const detail = document.createElement('span');
+        const element = (tag, className, text) => {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        };
         if (result.correct) {
             const nextExercise = exercises[exercises.indexOf(activeExercise) + 1];
-            detail.textContent = activeExercise.timed ? t('result-found-timed', { time: ui['exercise-timer'].textContent })
-                : t('result-found');
-            const reflection = document.createElement('p');
-            reflection.textContent = t('result-reflection');
-            ui.feedback.append(heading, detail, reflection);
-            if (nextExercise) {
-                const next = document.createElement('button');
-                next.type = 'button';
-                next.id = 'next-level';
-                next.className = 'next-button';
-                next.textContent = t('result-next');
-                next.addEventListener('click', () => {
+            const time = ui['exercise-timer'].textContent;
+            if (activeExercise.timed) {
+                // The time first, in large, then short marks; screen readers hear full sentences.
+                if (beaten) heading.textContent = t('result-record');
+                const target = session().target;
+                const beatTarget = target !== null && Math.floor(session().elapsed / 1000) < Math.floor(target / 1000);
+                let sentence = beaten ? t('result-record-detail', { time, previous: formatTime(record.previous) })
+                    : t('result-found-timed', { time });
+                if (record?.isNew && !beaten) sentence += ` ${t('result-first-record')}`;
+                if (target !== null) sentence += ` ${t(beatTarget ? 'result-target-beaten' : 'result-target-missed', { target: formatTime(target) })}`;
+                const marks = element('p', 'result-marks');
+                marks.setAttribute('aria-hidden', 'true');
+                const addMark = (text, className = '') => marks.append(element('span', className, text));
+                if (beaten) addMark(t('mark-previous', { time: formatTime(record.previous) }));
+                else if (record?.isNew) addMark(t('mark-first'));
+                else {
+                    const best = record ? record.previous : readBest();
+                    if (typeof best === 'number') addMark(t('mark-best', { time: formatTime(best) }));
+                }
+                if (target !== null) addMark(`${t('mark-target', { time: formatTime(target) })}${beatTarget ? ' ✓' : ''}`, beatTarget ? 'is-beaten' : '');
+                const big = element('p', 'result-time', time);
+                big.setAttribute('aria-hidden', 'true');
+                ui.feedback.append(heading, big);
+                if (marks.childElementCount) ui.feedback.append(marks);
+                ui.feedback.append(element('span', 'sr-only', sentence));
+            } else {
+                ui.feedback.append(heading, element('span', 'result-detail', t('result-found')));
+                // The reflection prompt belongs to the learning levels; the timed games are competitive.
+                ui.feedback.append(element('p', 'result-reflection', t('result-reflection')));
+            }
+            const actions = document.createElement('div');
+            actions.className = 'result-actions';
+            ui.feedback.append(actions);
+            const addButton = (id, text, action) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.id = id;
+                button.className = 'next-button';
+                button.textContent = text;
+                button.addEventListener('click', () => {
                     ui['result-panel'].hidden = true;
-                    selectExercise(nextExercise);
+                    action();
                     window.scrollTo({ top: 0, behavior: 'instant' });
                 });
-                ui.feedback.append(next);
+                actions.append(button);
+            };
+            if (activeExercise.id === 'random') {
+                // Same as « Nouveau graphe », with the number of buttons currently chosen.
+                addButton('play-again', t('result-play-again'), () => ui['new-graph'].click());
+            } else if (activeExercise.id === 'daily') {
+                // Discreet footnote under the buttons, with a countdown to the next challenge.
+                const footnote = element('p', 'result-footnote', t('result-come-back'));
+                footnote.append(document.createElement('br'), element('span', 'daily-countdown'));
+                ui.feedback.append(footnote);
+                updateCountdown();
+                const random = exercises.find(exercise => exercise.id === 'random');
+                addButton('play-random', t('result-play-random', { label: exerciseText(random, 'label') }), () => selectExercise(random));
+            } else if (nextExercise?.timed) {
+                // Last level: the learning part is over, the games come next.
+                ui.feedback.insertBefore(element('p', 'result-detail', t('result-levels-done')), actions);
+                addButton('next-level', t('result-to-games'), () => selectExercise(nextExercise));
+            } else if (nextExercise) {
+                addButton('next-level', t('result-next'), () => selectExercise(nextExercise));
+            }
+            // Secondary action, after the main one.
+            if (activeExercise.timed) {
+                const shareButton = document.createElement('button');
+                shareButton.type = 'button';
+                shareButton.id = 'share-result';
+                shareButton.className = 'reset-button share-button';
+                shareButton.dataset.label = 'share-result';
+                // Same share icon as the button next to the timer.
+                const shareText = document.createElement('span');
+                shareText.className = 'share-text';
+                shareText.textContent = t('share-result');
+                shareButton.append(ui['share-graph'].querySelector('svg').cloneNode(true), shareText);
+                shareButton.addEventListener('click', () => share(shareButton));
+                actions.append(shareButton);
             }
             return;
         }
@@ -843,9 +1113,17 @@
     ui['check-edges'].addEventListener('click', () => {
         cancelClicks();
         if (activeExercise.id === 'daily') syncClock();
+        const wasCorrect = session().feedback?.correct === true;
         session().feedback = model.checkEdges(activeExercise, session().edges);
         syncClock();
-        saveDailyResult();
+        const savedDaily = saveDailyResult();
+        // A record counts the first success only: checking again changes nothing,
+        // and the daily challenge keeps its first success of the day.
+        if (!wasCorrect) {
+            const counts = session().feedback.correct && activeExercise.timed && (activeExercise.id !== 'daily' || savedDaily);
+            session().record = counts ? updateBest(session().elapsed) : null;
+        }
+        renderBest();
         renderFeedback();
         renderTabs();
         if (!sideHelp.matches) setHelp(false);
@@ -855,11 +1133,15 @@
         ui['result-panel'].scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
 
-    ui['new-graph'].addEventListener('click', () => {
+    function newRandomGraph() {
         if (activeExercise.id !== 'random') return;
         const size = Number(ui['random-controls'].querySelector('input:checked').value);
         selectExercise(replaceExercise(model.createRandomExercise(undefined, size)));
-    });
+    }
+    ui['new-graph'].addEventListener('click', newRandomGraph);
+    ui['share-graph'].addEventListener('click', () => share(ui['share-graph']));
+    // Choosing a size applies at once: the board always shows the selected size.
+    ui['random-controls'].querySelectorAll('input[name="random-size"]').forEach(input => input.addEventListener('change', newRandomGraph));
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && activeExercise.id === 'daily' && activeExercise.seed !== model.daySeed()) selectExercise(activeExercise);
         else syncClock();
@@ -867,7 +1149,21 @@
     window.setInterval(() => {
         if (activeExercise.id === 'daily' && activeExercise.seed !== model.daySeed()) selectExercise(activeExercise);
         else syncClock();
+        updateCountdown();
     }, 250);
+
+    // Development only: on a local copy (localhost, 127.0.0.1 or a file opened directly), the M key
+    // draws the solution of the current exercise (the timer starts as at a first gesture; « Vérifier »
+    // still has to be pressed). Inactive on the published site.
+    const localCopy = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) || window.location.protocol === 'file:';
+    if (localCopy) document.addEventListener('keydown', event => {
+        if (event.key !== 'm' || event.ctrlKey || event.metaKey || event.altKey) return;
+        startClock();
+        session().edges = activeExercise.nodes.flatMap(to => activeExercise.parents[to].map(from => ({ from, to })));
+        session().feedback = null;
+        renderEdges();
+        renderTabs();
+    });
 
     ui['open-help'].addEventListener('click', () => {
         cancelClicks();
@@ -904,6 +1200,7 @@
         renderGuidance();
         syncHelp();
         syncClock();
+        renderBest();
         renderFeedback();
         refreshLayout();
         // Replace the last screen-reader announcement, still in the old language.
@@ -1017,6 +1314,7 @@
     translateStaticTexts();
     showLanguageInUrl();
     createTabs();
+    openSharedLink();
     selectExercise(activeExercise);
     // Shown once translated (the inline script hides the page in English until then).
     window.revealAfterTranslation?.();

@@ -47,6 +47,10 @@ h1 { font-size: 20px; line-height: 1.2; font-weight: 650; margin: 0; text-align:
     .topbar-actions { gap: 6px; }
 }
 .exercise-tabs { grid-column: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; padding: 4px; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+/* Deux groupes d'onglets séparés par un trait : niveaux de la tablette | modes chronométrés */
+.tab-group { display: flex; min-width: 0; }
+.tab-group + .tab-group { border-left: 1px solid var(--line); padding-left: 6px; margin-left: 1px; }
+.tab-group-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 100%; }
 .exercise-tab { display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; background: transparent; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .exercise-tab[aria-selected="true"] { background: #e5edf8; color: #172b45; }
 .exercise-tab:hover:not([aria-selected="true"]) { background: #284263; color: white; }
@@ -60,7 +64,27 @@ h1 { font-size: 20px; line-height: 1.2; font-weight: 650; margin: 0; text-align:
 .random-sizes span { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid #607b9a; border-radius: 8px; background: var(--panel); color: #e0e9f5; cursor: pointer; }
 .random-sizes input:checked + span { background: #e5edf8; color: #172b45; font-weight: 650; }
 .random-sizes input:focus-visible + span { outline: 3px solid #f2b66d; outline-offset: 2px; }
+/* « Nouveau graphe » est une action, pas une quatrième taille : icône et espace avant lui */
+#new-graph { margin-left: 8px; }
+#new-graph > span { font-size: inherit; vertical-align: baseline; margin-right: 0; }
+#new-graph > .new-graph-icon { font-size: 15px; margin-right: 6px; }
 #exercise-timer { color: #e5edf8; font-variant-numeric: tabular-nums; }
+/* Record (meilleur temps enregistré dans le navigateur), sous le chrono */
+.timer-stack { display: grid; justify-items: center; align-content: center; min-height: 44px; line-height: 1.35; }
+/* Le chrono, la date et « Partager » s'alignent sur la rangée des boutons 7 / 9 / 12,
+   placée sous sa légende : tout est calé en bas, sur une bande de 44 px. */
+.timed-controls { align-items: flex-end; }
+#challenge-date { display: flex; align-items: center; min-height: 44px; }
+.best-time { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.best-time.is-new { color: #9de4bb; font-weight: 650; }
+.target-time { color: #f2c084; }
+/* Partager : lien vers le graphe en cours (et le temps, après une réussite) */
+#share-graph > span, #share-result > span { font-size: inherit; vertical-align: baseline; margin-right: 0; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.result-actions .next-button { margin-top: 0; }
+@media (max-width: 600px) {
+    .result-actions .reset-button { width: 100%; }
+}
 .connections, .nodes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .connections { z-index: 1; overflow: visible; }
 .nodes { z-index: 2; top: var(--play-top, 180px); bottom: var(--play-bottom, 100px); right: var(--help-space, 0px); width: auto; height: auto; }
@@ -142,6 +166,58 @@ h3 { color: #e5edf8; font-size: 18px; margin: 0; }
     .reset-button { font-size: 12px; padding: 8px 6px; }
     .next-button { width: 100%; justify-content: center; }
 }
+/* Libellés courts : seulement sur téléphone (voir ci-dessous) */
+.short-label { display: none; }
+/* Écrans moyens : noms d'onglets courts, pour garder les deux groupes sur une ligne */
+@media (min-width: 601px) and (max-width: 800px) {
+    .exercise-tab .full-label { display: none; }
+    .exercise-tab .short-label { display: inline; }
+    .exercise-tabs, .tab-group-tabs { flex-wrap: nowrap; }
+    .exercise-tab { padding: 8px 10px; }
+}
+.share-button.is-copied { border-color: #9de4bb; color: #9de4bb; }
+
+/* Téléphone : laisser le plus de hauteur possible aux boutons du jeu.
+   Onglets, chrono et commandes du bas tiennent chacun sur une seule rangée. */
+@media (max-width: 600px) {
+    .full-label { display: none; }
+    .short-label { display: inline; }
+    /* Masqué à l'écran, toujours lu par les lecteurs d'écran */
+    .phone-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+    /* Les six onglets sur une rangée (« Pour s'amuser » peut passer sur deux lignes) */
+    .exercise-tabs { flex-wrap: nowrap; gap: 3px; padding: 3px; }
+    .tab-group { flex: 1 1 auto; }
+    .tab-group + .tab-group { padding-left: 3px; margin-left: 0; }
+    .tab-group-tabs { flex-wrap: nowrap; gap: 3px; width: 100%; }
+    .exercise-tab { flex: 1 1 auto; padding: 4px 3px; gap: 2px; font-size: 12.5px; line-height: 1.15; text-align: center; }
+    #tab-random { white-space: normal; }
+    .tab-done { font-size: 12px; }
+
+    /* Chrono, tailles, nouveau graphe et partage sur une rangée.
+       Le mot « Chrono » est masqué (lu par les lecteurs d'écran) : les chiffres suffisent. */
+    .timed-controls { flex-wrap: nowrap; gap: 6px; font-size: 12px; }
+    .timer-stack { flex: none; white-space: nowrap; }
+    #exercise-timer { font-size: 15px; font-weight: 650; }
+    .best-time { font-size: 11px; }
+    .random-controls { flex-wrap: nowrap; align-items: center; gap: 6px; }
+    #new-graph, #share-graph { min-width: 44px; padding: 8px; margin-left: 0; }
+    #new-graph > .new-graph-icon { margin-right: 0; font-size: 18px; }
+    #share-graph .button-icon { margin-right: 0; }
+    #share-graph { order: 3; }
+
+    /* Commandes du bas sur une rangée : ↺ Boutons · Flèches · Vérifier → */
+    .tablet-actions { flex-direction: row; flex-wrap: nowrap; gap: 6px; padding: 8px; }
+    .reset-actions { display: flex; flex: 2 1 0; width: auto; min-width: 0; gap: 6px; }
+    .reset-actions .reset-button { flex: 1 1 0; min-width: 0; padding: 8px 4px; white-space: nowrap; }
+    .tablet-actions .reset-button > .short-label { font-size: 13px; margin-right: 0; }
+    .check-button { flex: 1.3 1 0; width: auto; min-width: 0; gap: 6px; justify-content: center; padding: 11px 8px; }
+}
+/* Très petits téléphones : la rangée du chrono ne tient pas sur une ligne sans réduire
+   les boutons sous 44 px ; le chrono passe au-dessus des boutons 7 / 9 / 12. */
+@media (max-width: 359px) {
+    .timed-controls { flex-wrap: wrap; row-gap: 4px; }
+}
 @media (prefers-reduced-motion: no-preference) {
     .node-light { transition: background .15s, color .15s, border-color .15s, box-shadow .15s; }
 }
@@ -173,4 +249,29 @@ h3 { color: #e5edf8; font-size: 18px; margin: 0; }
     .panel-controls .dialog-close { padding: 8px; }
     .help-panel:not(.is-expanded) .dialog-toolbar { padding-block: 4px; }
     .help-panel:not(.is-expanded) .panel-controls .dialog-close { min-height: 24px; padding-block: 0; }
+}
+
+/* Boîte de résultat : titre doré pour un record, temps en grand pour les jeux
+   chronométrés, croix de fermeture discrète. */
+.result-panel[data-outcome="record"] .feedback strong { color: #f8d978; }
+.result-close { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); font-size: 20px; }
+.result-close:hover { background: #ffffff14; color: #ffffff; }
+.feedback .result-detail { display: block; }
+.feedback.is-timed { text-align: center; }
+.feedback.is-timed strong { padding-inline: 44px; margin-bottom: 0; }
+.feedback .result-time { margin: 2px 0 0; color: #f3f7fc; font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.feedback .result-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 6px 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.result-marks .is-beaten { color: #9de4bb; font-weight: 650; }
+.feedback.is-timed .result-actions { margin-top: 18px; }
+.feedback.is-timed .result-actions > * { flex: 1 1 0; justify-content: center; }
+#share-result { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#share-result .button-icon { margin-right: 0; }
+.feedback .result-footnote { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.daily-countdown { font-variant-numeric: tabular-nums; }
+/* Niveaux d'apprentissage : la question de réflexion, mise en avant */
+.feedback .result-reflection { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid #a8c8ff; border-radius: 0 8px 8px 0; background: #a8c8ff14; color: #dce7f5; font-style: italic; }
+@media (max-width: 600px) {
+    .feedback .result-time { font-size: 40px; }
+    /* Boutons empilés, chacun sur toute la largeur */
+    .feedback.is-timed .result-actions > * { flex-basis: 100%; }
 }

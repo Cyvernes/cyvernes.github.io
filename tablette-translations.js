@@ -26,6 +26,19 @@ const tabletteTexts = {
         'timer': 'Chrono',
         'timer-running': 'Temps de jeu',
         'timer-final': 'Temps final',
+        'best-time': 'Record',
+        'target-time': 'À battre',
+
+        // Partage d'un graphe (lien) et de son temps
+        'share': 'Partager',
+        'share-label': 'Partager un lien vers ce graphe',
+        'share-result': 'Partager mon temps',
+        'share-copied': 'Lien copié !',
+        'share-prompt': 'Copiez ce lien :',
+        'share-random': 'Saurez-vous retrouver les liens de cause à effet cachés de ce graphe ?',
+        'share-random-time': 'J’ai trouvé toutes les flèches de ce graphe en {time}. À vous de jouer !',
+        'share-daily': 'Relevez le défi du jour de la tablette causale !',
+        'share-daily-time': 'Défi du {date} réussi en {time}. À vous de jouer !',
         'challenge-date': 'Défi du {date}',
         'random-size': 'Nombre de boutons',
         'new-graph': 'Nouveau graphe',
@@ -39,9 +52,15 @@ const tabletteTexts = {
         'reset-buttons-title': 'Remettre tous les boutons au naturel, sans effacer vos flèches',
         'clear-edges': 'Effacer les flèches',
         'check-edges': 'Vérifier mes flèches',
+        // Libellés courts, sur téléphone
+        'reset-buttons-short': 'Boutons',
+        'clear-edges-short': 'Flèches',
+        'check-edges-short': 'Vérifier',
+        'clear-edges-title': 'Effacer toutes les flèches, sans modifier les boutons',
 
         // Exercices (onglets, titre lu par les lecteurs d'écran, astuce propre à l'exercice)
         'exercise-duo-label': 'Le duo',
+        'exercise-duo-short': 'Duo',
         'exercise-duo-title': 'Deux boutons, un premier lien.',
         'exercise-duo-description': 'Commencez par intervenir sur chacun des boutons. Pouvez-vous trouver lequel agit sur l’autre ?',
         'exercise-trio-1-label': 'Trio I',
@@ -51,12 +70,14 @@ const tabletteTexts = {
         'exercise-trio-2-title': 'Un autre trio, d’autres effets.',
         'exercise-trio-2-description': 'Observez ce qui change quand vous imposez un état. Tous les effets observés correspondent-ils à une relation directe ?',
         'exercise-reseau-label': 'Le réseau',
+        'exercise-reseau-short': 'Réseau',
         'exercise-reseau-title': 'À vous de démêler le réseau.',
         'exercise-reseau-description': 'Sept boutons, plusieurs chemins possibles. Combinez les interventions pour distinguer les causes directes des effets indirects.',
         'exercise-random-label': 'Pour s’amuser',
         'exercise-random-title': 'Un nouveau réseau à explorer.',
-        'exercise-random-description': '{size} boutons et un graphe tiré au hasard. Choisissez le nombre de boutons, puis lancez un nouveau graphe pour rejouer.',
+        'exercise-random-description': '{size} boutons et un graphe tiré au hasard. Choisir un nombre de boutons lance un nouveau graphe de cette taille.',
         'exercise-daily-label': 'Le défi du jour',
+        'exercise-daily-short': 'Défi',
         'exercise-daily-title': 'Neuf boutons pour le défi du jour.',
         'exercise-daily-description': 'Neuf boutons, un même défi pour tout le monde. Le graphe change chaque jour à minuit, heure de Paris.',
         'tab-label': 'Exercice {number}, {label}, {count} boutons',
@@ -105,6 +126,22 @@ const tabletteTexts = {
         'result-found': 'Vous avez trouvé toutes les flèches.',
         'result-reflection': 'Êtes-vous sûr d’avoir tout testé ou avez-vous eu de la chance ?',
         'result-next': 'Niveau suivant →',
+        'result-levels-done': 'Vous avez terminé tous les niveaux !',
+        // Repères sous le temps (jeux chronométrés)
+        'mark-previous': 'Ancien record {time}',
+        'mark-best': 'Record {time}',
+        'mark-first': 'Premier temps enregistré',
+        'mark-target': 'À battre {time}',
+        'result-countdown': 'Prochain défi dans {time}',
+        'result-to-games': 'Passer au jeu →',
+        'result-play-again': 'Rejouer',
+        'result-come-back': 'Revenez demain pour un nouveau défi.',
+        'result-play-random': 'Jouer à « {label} » →',
+        'result-record': 'Nouveau record !',
+        'result-record-detail': 'Vous avez trouvé toutes les flèches en {time}. Ancien record : {previous}.',
+        'result-first-record': 'Premier temps enregistré : c’est votre record à battre.',
+        'result-target-beaten': 'Vous avez fait mieux que le temps à battre ({target}).',
+        'result-target-missed': 'Le temps à battre était de {target}.',
 
         // Aide
         'help-label': 'Aide du jeu',
@@ -143,7 +180,7 @@ const tabletteTexts = {
         'help-tip-3': '<strong>Position des boutons.</strong> Leur disposition ne donne aucun indice sur les relations à découvrir.',
         'help-tip-4': '<strong>Absence de cycles.</strong> Dans ce jeu, aucune suite de flèches ne peut revenir à son point de départ.',
         'help-tip-5': '<strong>Essais conservés.</strong> Chaque exercice est indépendant ; vous retrouvez vos essais en revenant sur son onglet.',
-        'help-tip-6': '<strong>Chrono.</strong> Dans « Pour s’amuser », le chrono tourne pendant que vous jouez sur l’onglet. « Nouveau graphe » remet les essais et le chrono à zéro. Dans « Le défi du jour », le chrono démarre au premier appui sur un bouton du graphe et continue même si vous quittez ou rechargez la page. Les deux chronos s’arrêtent à la réussite. Une fois le défi du jour réussi, votre temps et vos flèches restent affichés jusqu’au lendemain, même après un rechargement.'
+        'help-tip-6': '<strong>Chrono.</strong> Le chrono démarre au premier appui sur un bouton du graphe et s’arrête à la réussite. Dans « Pour s’amuser », il tourne pendant que vous jouez sur l’onglet ; « Nouveau graphe », comme le choix d’un nombre de boutons, remet les essais et le chrono à zéro. Dans « Le défi du jour », il continue même si vous quittez ou rechargez la page. Une fois le défi du jour réussi, votre temps et vos flèches restent affichés jusqu’au lendemain, même après un rechargement. Votre meilleur temps est enregistré dans ce navigateur pour chaque taille de graphe (7, 9 et 12 boutons) et pour le défi du jour (premier essai réussi de chaque jour). « Partager » crée un lien vers le même graphe, avec votre temps une fois l’exercice réussi.'
     },
     en: {
         // Page
@@ -161,6 +198,19 @@ const tabletteTexts = {
         'timer': 'Timer',
         'timer-running': 'Playing time',
         'timer-final': 'Final time',
+        'best-time': 'Best',
+        'target-time': 'To beat',
+
+        // Sharing a graph (link) and its time
+        'share': 'Share',
+        'share-label': 'Share a link to this graph',
+        'share-result': 'Share my time',
+        'share-copied': 'Link copied!',
+        'share-prompt': 'Copy this link:',
+        'share-random': 'Can you uncover the hidden cause-and-effect links of this graph?',
+        'share-random-time': 'I found all the arrows of this graph in {time}. Your turn!',
+        'share-daily': 'Take on today’s causal tablet challenge!',
+        'share-daily-time': 'Challenge of {date} solved in {time}. Your turn!',
         'challenge-date': 'Challenge of {date}',
         'random-size': 'Number of buttons',
         'new-graph': 'New graph',
@@ -174,9 +224,15 @@ const tabletteTexts = {
         'reset-buttons-title': 'Set all buttons back to natural, without erasing your arrows',
         'clear-edges': 'Clear arrows',
         'check-edges': 'Check my arrows',
+        // Short labels, on phones
+        'reset-buttons-short': 'Buttons',
+        'clear-edges-short': 'Arrows',
+        'check-edges-short': 'Check',
+        'clear-edges-title': 'Clear all the arrows, without changing the buttons',
 
         // Exercises (tabs, title read by screen readers, exercise-specific tip)
         'exercise-duo-label': 'The duo',
+        'exercise-duo-short': 'Duo',
         'exercise-duo-title': 'Two buttons, a first link.',
         'exercise-duo-description': 'Start by intervening on each button. Can you find which one acts on the other?',
         'exercise-trio-1-label': 'Trio I',
@@ -186,12 +242,14 @@ const tabletteTexts = {
         'exercise-trio-2-title': 'Another trio, other effects.',
         'exercise-trio-2-description': 'Watch what changes when you impose a state. Does every effect you observe come from a direct relation?',
         'exercise-reseau-label': 'The network',
+        'exercise-reseau-short': 'Network',
         'exercise-reseau-title': 'Untangle the network.',
         'exercise-reseau-description': 'Seven buttons, several possible paths. Combine interventions to tell direct causes from indirect effects.',
         'exercise-random-label': 'Just for fun',
         'exercise-random-title': 'A new network to explore.',
-        'exercise-random-description': '{size} buttons and a randomly drawn graph. Choose the number of buttons, then start a new graph to play again.',
+        'exercise-random-description': '{size} buttons and a randomly drawn graph. Choosing a number of buttons starts a new graph of that size.',
         'exercise-daily-label': 'Daily challenge',
+        'exercise-daily-short': 'Challenge',
         'exercise-daily-title': 'Nine buttons for the daily challenge.',
         'exercise-daily-description': 'Nine buttons, the same challenge for everyone. The graph changes every day at midnight, Paris time.',
         'tab-label': 'Exercise {number}, {label}, {count} buttons',
@@ -240,6 +298,22 @@ const tabletteTexts = {
         'result-found': 'You found all the arrows.',
         'result-reflection': 'Are you sure you tested everything, or were you lucky?',
         'result-next': 'Next level →',
+        'result-levels-done': 'You have completed all the levels!',
+        // Marks under the time (timed games)
+        'mark-previous': 'Previous record {time}',
+        'mark-best': 'Best {time}',
+        'mark-first': 'First time recorded',
+        'mark-target': 'To beat {time}',
+        'result-countdown': 'Next challenge in {time}',
+        'result-to-games': 'Go to the games →',
+        'result-play-again': 'Play again',
+        'result-come-back': 'Come back tomorrow for a new challenge.',
+        'result-play-random': 'Play “{label}” →',
+        'result-record': 'New record!',
+        'result-record-detail': 'You found all the arrows in {time}. Previous record: {previous}.',
+        'result-first-record': 'First time recorded: this is your record to beat.',
+        'result-target-beaten': 'You did better than the time to beat ({target}).',
+        'result-target-missed': 'The time to beat was {target}.',
 
         // Help
         'help-label': 'Game help',
@@ -278,6 +352,6 @@ const tabletteTexts = {
         'help-tip-3': '<strong>Button positions.</strong> Their layout gives no clue about the relations to discover.',
         'help-tip-4': '<strong>No cycles.</strong> In this game, no chain of arrows can lead back to where it started.',
         'help-tip-5': '<strong>Attempts are kept.</strong> Each exercise is independent; your attempts are still there when you come back to its tab.',
-        'help-tip-6': '<strong>Timer.</strong> In “Just for fun”, the timer runs while you play on that tab. “New graph” resets your attempts and the timer. In “Daily challenge”, the timer starts at your first tap on a button of the graph and keeps running even if you leave or reload the page. Both timers stop when you succeed. Once the daily challenge is solved, your time and arrows stay displayed until the next day, even after a reload.'
+        'help-tip-6': '<strong>Timer.</strong> The timer starts at your first tap on a button of the graph and stops when you succeed. In “Just for fun”, it runs while you play on that tab; “New graph”, like choosing a number of buttons, resets your attempts and the timer. In “Daily challenge”, it keeps running even if you leave or reload the page. Once the daily challenge is solved, your time and arrows stay displayed until the next day, even after a reload. Your best time is saved in this browser for each graph size (7, 9 and 12 buttons) and for the daily challenge (first success of each day). “Share” creates a link to the same graph, with your time once you have solved it.'
     }
 };

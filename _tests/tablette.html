@@ -315,8 +315,13 @@
                 exercise.nodes.forEach(to => exercise.parents[to].forEach(from => draw(from, to)));
                 click('#check-edges');
                 assert(doc.querySelector('#feedback').classList.contains('is-correct'), `Correction incorrecte : ${exercise.id}`);
-                assert(Boolean(doc.querySelector('#next-level')) === (exercise.id !== 'daily'), 'Navigation incorrecte après réussite.');
-                assert(doc.querySelector('#feedback').textContent.includes('Êtes-vous sûr d’avoir tout testé ou avez-vous eu de la chance ?'), 'Invitation à vérifier le raisonnement absente.');
+                const buttons = [...doc.querySelectorAll('#feedback button')].map(button => `${button.id}:${button.textContent}`);
+                const expected = { random: ['play-again:Rejouer', 'share-result:Partager mon temps'],
+                    daily: ['play-random:Jouer à « Pour s’amuser » →', 'share-result:Partager mon temps'] }[exercise.id] ?? [exercise.id === 'reseau' ? 'next-level:Passer au jeu →' : 'next-level:Niveau suivant →'];
+                assert(buttons.join('|') === expected.join('|'), `Navigation incorrecte après réussite (${exercise.id}) : ${buttons.join(', ')}.`);
+                assert(doc.querySelector('#feedback').textContent.includes('Revenez demain pour un nouveau défi.') === (exercise.id === 'daily'), `Invitation à revenir demain mal placée : ${exercise.id}.`);
+                assert(doc.querySelector('#feedback').textContent.includes('Êtes-vous sûr d’avoir tout testé ou avez-vous eu de la chance ?') === !exercise.timed,
+                    `Invitation à vérifier le raisonnement ${exercise.timed ? 'présente dans un jeu chronométré' : 'absente'} : ${exercise.id}.`);
                 click('#close-result');
             }
         });
@@ -491,9 +496,9 @@
                 assert(controls.hidden === (id !== 'random'), 'Sélecteur affiché dans le mauvais onglet.');
                 if (id === 'random') {
                     const choice = controls.querySelector(`input[value="${count}"]`);
+                    // Choosing the size draws the new graph at once, without « Nouveau graphe ».
                     choice.labels[0].click();
                     assert(choice.checked, 'Impossible de sélectionner la taille.');
-                    click('#new-graph');
                     assert(doc.querySelector('#exercise-timer').textContent === '00:00', 'Le nouveau graphe ne remet pas le chrono à zéro.');
                 }
                 assert(doc.querySelectorAll('.node-light').length === count, 'Nombre de boutons incorrect.');
@@ -644,6 +649,89 @@
                 win.Date.now = dateNow;
                 if (descriptor) Object.defineProperty(win.performance, 'now', descriptor);
                 else delete win.performance.now;
+            }
+        });
+        await test('Pour s’amuser : chrono au premier geste, record par taille et message de nouveau record', () => {
+            const descriptor = Object.getOwnPropertyDescriptor(win.performance, 'now');
+            let now = win.performance.now() + 1000;
+            Object.defineProperty(win.performance, 'now', { configurable: true, value: () => now });
+            // A fixed seed lets the test know the hidden graph of « Nouveau graphe ».
+            const seed = 123456789;
+            Object.defineProperty(win.crypto, 'getRandomValues', { configurable: true, value: array => { array[0] = seed; return array; } });
+            const keys = ['random-7', 'random-9', 'random-12', 'daily'].map(name => `tablette.best.${name}`);
+            const saved = keys.map(key => win.localStorage.getItem(key));
+            keys.forEach(key => win.localStorage.removeItem(key));
+            const timer = () => doc.querySelector('#exercise-timer').textContent;
+            const best = () => doc.querySelector('#best-time');
+            const tick = () => doc.dispatchEvent(new win.Event('visibilitychange'));
+            const size = value => { doc.querySelector(`input[name="random-size"][value="${value}"]`).checked = true; };
+            // Plays a new graph of `count` buttons in `seconds` seconds, from the first gesture to the check.
+            const play = (count, seconds) => {
+                size(count);
+                click('#new-graph');
+                now += 20000;
+                tick();
+                assert(timer() === '00:00', `Chrono lancé dès la création du graphe : ${timer()}.`);
+                const exercise = win.CausalTablet.createRandomExercise(seed, count);
+                const edges = exercise.nodes.flatMap(to => exercise.parents[to].map(from => [from, to]));
+                draw(...edges[0]);
+                now += seconds * 1000;
+                edges.slice(1).forEach(edge => draw(...edge));
+                click('#check-edges');
+                assert(doc.querySelector('#feedback').classList.contains('is-correct'), 'Graphe non résolu.');
+                assert(timer() === `00:0${seconds}`, `Temps final ${timer()} au lieu de ${seconds} s.`);
+                return { heading: doc.querySelector('#result-title').textContent, text: doc.querySelector('#feedback').textContent };
+            };
+            try {
+                click('#close-result');
+                click('#tab-random');
+                size(9);
+                click('#new-graph');
+                assert(best().textContent === 'Record · --:--', `Record vide mal affiché : ${best().textContent}.`);
+
+                let result = play(9, 7);
+                assert(result.heading === 'Bien joué !' && result.text.includes('Premier temps enregistré'), `Premier record : ${result.text}`);
+                assert(Number(win.localStorage.getItem('tablette.best.random-9')) === 7000, 'Premier temps non enregistré.');
+                assert(doc.querySelector('#tab-random .tab-done').hidden && !doc.querySelector('#tab-random').getAttribute('aria-label').endsWith(', réussi'),
+                    '« Pour s’amuser » coché après une réussite.');
+                assert(best().textContent === 'Record · 00:07' && best().classList.contains('is-new'), `Record affiché : ${best().textContent}.`);
+                click('#check-edges');
+                assert(doc.querySelector('#result-title').textContent === 'Bien joué !' && doc.querySelector('#feedback').textContent.includes('Premier temps'),
+                    'Une seconde vérification change le message.');
+
+                result = play(9, 4);
+                assert(result.heading === 'Nouveau record !' && result.text.includes('Ancien record : 00:07'), `Nouveau record : ${result.text}`);
+                assert(best().textContent === 'Record · 00:04' && best().classList.contains('is-new'), 'Nouveau record non affiché.');
+
+                result = play(9, 6);
+                assert(result.heading === 'Bien joué !' && !result.text.includes('record'), `Temps plus lent annoncé comme record : ${result.text}`);
+                assert(Number(win.localStorage.getItem('tablette.best.random-9')) === 4000 && !best().classList.contains('is-new'), 'Record écrasé par un temps plus lent.');
+
+                // « Rejouer » draws a new graph of the same size, timer at zero and not running.
+                click('#play-again');
+                now += 5000;
+                tick();
+                assert(doc.querySelector('#result-panel').hidden && doc.querySelectorAll('.edge').length === 0 && timer() === '00:00'
+                    && doc.querySelectorAll('.node-light').length === 9, 'Rejouer ne relance pas un graphe neuf de même taille.');
+                click('#tab-daily');
+                if (doc.querySelector('#play-random')) {
+                    click('#play-random');
+                    assert(doc.querySelector('#tab-random').getAttribute('aria-selected') === 'true', 'Le bouton du défi ne mène pas à « Pour s’amuser ».');
+                }
+
+                size(7);
+                click('#new-graph');
+                assert(best().textContent === 'Record · --:--', 'Les tailles partagent le même record.');
+                click('#tab-daily');
+                assert(best().textContent.startsWith('Record · '), `Record du défi absent : ${best().textContent}.`);
+                click('#tab-duo');
+                assert(doc.querySelector('#timed-controls').hidden, 'Record affiché sur un exercice sans chrono.');
+            } finally {
+                keys.forEach((key, index) => saved[index] === null ? win.localStorage.removeItem(key) : win.localStorage.setItem(key, saved[index]));
+                delete win.crypto.getRandomValues;
+                if (descriptor) Object.defineProperty(win.performance, 'now', descriptor);
+                else delete win.performance.now;
+                size(7);
             }
         });
         await test('Défi du jour : départ au premier geste et reprise après rechargement', async () => {
@@ -887,7 +975,7 @@
             assert(!differ.length, `Repères {…} différents : ${differ.join(', ')}`);
             // Every English value, even those no scenario displays: no French word, and different from French
             // except for words that are the same in both languages.
-            const sameInBoth = ['exercise-trio-1-label', 'exercise-trio-2-label', 'mode-intervention'];
+            const sameInBoth = ['exercise-trio-1-label', 'exercise-trio-2-label', 'exercise-duo-short', 'mode-intervention'];
             const plain = text => text.replace(/<[^>]+>/g, ' ').replace(/\{\w+\}/g, ' ').replace(/Clément/g, '');
             const french = Object.keys(all.en).filter(key => markers.fr.test(plain(all.en[key])) || (all.en[key] === all.fr[key] && !sameInBoth.includes(key)));
             assert(!french.length, `Valeurs anglaises encore en français : ${french.join(', ')}`);
@@ -916,7 +1004,7 @@
             assert(page.querySelector('#page-title').textContent === 'The causal tablet', 'Titre visible non traduit.');
             assert(page.querySelector('#back-link .back-text').textContent === 'Back' && page.querySelector('#back-link').getAttribute('aria-label') === 'Back to Clément Yvernes’s website', 'Lien de retour non traduit.');
             assert(page.querySelector('#back-link').getAttribute('href') === 'index.html?lang=en', 'Le retour ne garde pas la langue.');
-            assert([...page.querySelectorAll('.tab-label')].map(label => label.textContent).join('|') === 'The duo|Trio I|Trio II|The network|Just for fun|Daily challenge', 'Onglets non traduits.');
+            assert([...page.querySelectorAll('.tab-label.full-label')].map(label => label.textContent).join('|') === 'The duo|Trio I|Trio II|The network|Just for fun|Daily challenge', 'Onglets non traduits.');
             assert(page.querySelector('#tab-duo').getAttribute('aria-label') === 'Exercise 1, The duo, 2 buttons', 'Nom accessible de l’onglet non traduit.');
             assert(page.querySelector('#check-edges').textContent.includes('Check my arrows'), 'Bouton de vérification non traduit.');
             const toggle = page.querySelector('#language-toggle');
@@ -1034,6 +1122,54 @@
             checkFrench('Retour au duo');
         });
 
+        await test('Partage : lien vers le graphe (graine en base 36), temps après réussite, ouverture d’un lien reçu', async () => {
+            const seed = 987654321;
+            const code = `9-${seed.toString(36)}`;
+            const fresh = await openTablet('?lang=fr', 'fr');
+            const view = frame.contentWindow;
+            let copied = '';
+            Object.defineProperty(view.navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copied = text; } } });
+            Object.defineProperty(view.crypto, 'getRandomValues', { configurable: true, value: array => { array[0] = seed; return array; } });
+            const { light, drag } = game();
+            fresh.querySelector('#tab-random').click();
+            fresh.querySelector('input[name="random-size"][value="9"]').labels[0].click();
+            fresh.querySelector('#share-graph').click();
+            await wait(0);
+            assert(copied.startsWith('Saurez-vous retrouver') && copied.includes(`graph=${code}`) && !copied.includes('time='), `Lien partagé : ${copied}`);
+            assert(fresh.querySelector('#share-graph').textContent.includes('Lien copié !'), 'Copie non signalée.');
+            const exercise = view.CausalTablet.createRandomExercise(seed, 9);
+            exercise.nodes.forEach(to => exercise.parents[to].forEach(from => drag(from, light(to))));
+            fresh.querySelector('#check-edges').click();
+            const buttons = [...fresh.querySelectorAll('#feedback button')].map(button => button.id).join(',');
+            assert(buttons === 'play-again,share-result', `Boutons après réussite : ${buttons}.`);
+            fresh.querySelector('#share-result').click();
+            await wait(0);
+            assert(copied.startsWith('J’ai trouvé toutes les flèches de ce graphe en 00:') && /[?&]time=\d+/.test(copied), `Temps partagé : ${copied}`);
+
+            // The friend opens the link: same graph, time to beat, address cleaned.
+            let page = await openTablet(`?lang=fr&graph=${code}&time=83`, 'fr');
+            assert(page.querySelector('#tab-random').getAttribute('aria-selected') === 'true' && page.querySelectorAll('.node-light').length === 9, 'Le lien n’ouvre pas le graphe partagé.');
+            assert(page.querySelector('input[name="random-size"]:checked').value === '9', 'Taille du lien non sélectionnée.');
+            assert(page.querySelector('#target-time').textContent === 'À battre · 01:23' && !page.querySelector('#target-time').hidden, 'Temps à battre absent.');
+            assert(!frame.contentWindow.location.search.includes('graph='), 'Le lien reste dans l’adresse.');
+            const friend = game();
+            exercise.nodes.forEach(to => exercise.parents[to].forEach(from => friend.drag(from, friend.light(to))));
+            page.querySelector('#check-edges').click();
+            assert(page.querySelector('#feedback').classList.contains('is-correct'), 'Le graphe ouvert n’est pas celui partagé.');
+            assert(page.querySelector('#feedback').textContent.includes('Vous avez fait mieux que le temps à battre (01:23).'), 'Comparaison au temps à battre absente.');
+            page.querySelector('#new-graph').click();
+            assert(page.querySelector('#target-time').hidden, 'Le temps à battre reste sur un autre graphe.');
+
+            // Daily challenge: today's link carries the time; another day's link does not.
+            const today = frame.contentWindow.CausalTablet.daySeed();
+            page = await openTablet(`?lang=fr&graph=daily-${today}&time=125`, 'fr');
+            assert(page.querySelector('#tab-daily').getAttribute('aria-selected') === 'true' && page.querySelector('#target-time').textContent === 'À battre · 02:05', 'Lien du défi du jour incorrect.');
+            page = await openTablet('?lang=fr&graph=daily-20000101&time=125', 'fr');
+            assert(page.querySelector('#tab-daily').getAttribute('aria-selected') === 'true' && page.querySelector('#target-time').hidden, 'Temps d’un ancien défi affiché.');
+            // An invalid link opens the page normally.
+            page = await openTablet('?lang=fr&graph=8-zzzzzzzz', 'fr');
+            assert(page.querySelector('#tab-duo').getAttribute('aria-selected') === 'true', 'Lien invalide mal géré.');
+        });
         await test('Langue au chargement : adresse, puis choix mémorisé, puis langue du navigateur', async () => {
             let page = await openTablet('', 'en');
             assert(page.documentElement.lang === 'en' && new URL(frame.contentWindow.location.href).searchParams.get('lang') === 'en', 'Choix « en » du site ignoré.');

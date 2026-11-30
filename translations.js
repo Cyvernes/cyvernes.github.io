@@ -71,8 +71,8 @@ const translations = {
         'lambda-watch': 'Voir l’interview',
         'date-fete-science': 'Octobre 2025',
         'tablet-title': 'Explorer la causalité avec des lumières',
-        'tablet-outreach': 'Conception et animation d’un atelier sur la causalité.',
-        'tablet-cta': 'Essayer la version en ligne',
+        'tablet-outreach': 'Atelier grand public autour d’une tablette de boutons lumineux que nous avons fabriquée : en allumant ou en éteignant des boutons et en observant la réaction des autres, le public retrouve des liens de cause à effet cachés.',
+        'tablet-cta': 'Tester la version en ligne',
 
         // Logiciels et projets
         'software-title': 'Logiciels et projets',
@@ -99,6 +99,7 @@ const translations = {
         'formation-2': 'Diplôme de l’ENS de Lyon, 2024',
         'formation-3': 'Master d’informatique, ENS de Lyon, 2024',
         'cv-service': 'Responsabilités collectives',
+        'cv-reviewer': 'Relecteur :',
         'cv-maintenance': 'Maintenance et développement du',
         'cv-aptikal': 'site de l’équipe APTIKAL',
 
@@ -164,7 +165,7 @@ const translations = {
         'lambda-watch': 'Watch the interview (in French)',
         'date-fete-science': 'October 2025',
         'tablet-title': 'Exploring causality with lights',
-        'tablet-outreach': 'Design and delivery of a workshop on causality.',
+        'tablet-outreach': 'Workshop for the general public, built around a tablet of light-up buttons that we made: by switching buttons on or off and watching the others react, participants uncover hidden cause-and-effect links.',
         'tablet-cta': 'Try the online version',
 
         // Logiciels et projets
@@ -192,6 +193,7 @@ const translations = {
         'formation-2': 'ENS de Lyon Diploma, 2024',
         'formation-3': 'Master’s in Computer Science, ENS de Lyon, 2024',
         'cv-service': 'Academic service',
+        'cv-reviewer': 'Reviewer:',
         'cv-maintenance': 'Maintenance and development of the',
         'cv-aptikal': 'APTIKAL team website',
 
