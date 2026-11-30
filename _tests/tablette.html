@@ -315,7 +315,7 @@
                 exercise.nodes.forEach(to => exercise.parents[to].forEach(from => draw(from, to)));
                 click('#check-edges');
                 assert(doc.querySelector('#feedback').classList.contains('is-correct'), `Correction incorrecte : ${exercise.id}`);
-                const buttons = [...doc.querySelectorAll('#feedback button')].map(button => `${button.id}:${button.textContent}`);
+                const buttons = [...doc.querySelectorAll('#feedback button')].map(button => `${button.id}:${(button.querySelector('.full-label') ?? button).textContent}`);
                 const expected = { random: ['play-again:Rejouer', 'share-result:Partager mon temps'],
                     daily: ['play-random:Jouer à « Pour s’amuser » →', 'share-result:Partager mon temps'] }[exercise.id] ?? [exercise.id === 'reseau' ? 'next-level:Passer au jeu →' : 'next-level:Niveau suivant →'];
                 assert(buttons.join('|') === expected.join('|'), `Navigation incorrecte après réussite (${exercise.id}) : ${buttons.join(', ')}.`);

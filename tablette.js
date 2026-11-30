@@ -1006,12 +1006,14 @@
             const actions = document.createElement('div');
             actions.className = 'result-actions';
             ui.feedback.append(actions);
-            const addButton = (id, text, action) => {
+            // `short`: optional shorter label shown on phones.
+            const addButton = (id, text, action, short = null) => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.id = id;
                 button.className = 'next-button';
-                button.textContent = text;
+                if (short) button.append(element('span', 'full-label', text), element('span', 'short-label', short));
+                else button.textContent = text;
                 button.addEventListener('click', () => {
                     ui['result-panel'].hidden = true;
                     action();
@@ -1029,7 +1031,8 @@
                 ui.feedback.append(footnote);
                 updateCountdown();
                 const random = exercises.find(exercise => exercise.id === 'random');
-                addButton('play-random', t('result-play-random', { label: exerciseText(random, 'label') }), () => selectExercise(random));
+                const label = exerciseText(random, 'label');
+                addButton('play-random', t('result-play-random', { label }), () => selectExercise(random), `${label} →`);
             } else if (nextExercise?.timed) {
                 // Last level: the learning part is over, the games come next.
                 ui.feedback.insertBefore(element('p', 'result-detail', t('result-levels-done')), actions);
@@ -1045,10 +1048,9 @@
                 shareButton.className = 'reset-button share-button';
                 shareButton.dataset.label = 'share-result';
                 // Same share icon as the button next to the timer.
-                const shareText = document.createElement('span');
-                shareText.className = 'share-text';
-                shareText.textContent = t('share-result');
-                shareButton.append(ui['share-graph'].querySelector('svg').cloneNode(true), shareText);
+                // « Partager mon temps », or just « Partager » on phones (one row with the main button).
+                const shareText = element('span', 'share-text full-label', t('share-result'));
+                shareButton.append(ui['share-graph'].querySelector('svg').cloneNode(true), shareText, element('span', 'short-label', t('share')));
                 shareButton.addEventListener('click', () => share(shareButton));
                 actions.append(shareButton);
             }
