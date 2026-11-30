@@ -26,6 +26,16 @@ Sans le fichier Arduino, lancer `python _tests/run_tablette.py --page "_tests/ta
 
 Les tests d’interface tournent en français (`tablette.html?lang=fr`). Les derniers vérifient la traduction : mêmes clés et mêmes repères `{…}` dans les deux langues, page, aide, messages et annonces pour lecteurs d’écran entièrement en anglais (aucun mot ni morceau de phrase français), bascule FR / EN en cours de partie, langue choisie au chargement, et barre du haut lisible de 320 à 390 px.
 
+## Image d'aperçu
+
+`images/tablette-og.jpg` est l'image affichée par les messageries quand on partage un lien vers la tablette (balises `og:image` de `tablette.html`). Elle est dessinée par `tablette-card.js` (boutons lumineux, sans texte ni solution), comme la carte du résultat jointe au partage sur téléphone. Pour la régénérer après une modification du dessin, ouvrir `_tests/apercu-tablette.html` via un serveur local, puis enregistrer une capture de 1200 × 630 en JPEG de moins de 300 Ko (limite au-delà de laquelle WhatsApp n'affiche pas toujours l'aperçu). Par exemple, avec Edge :
+
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=1200,630 --screenshot="apercu.png" "http://localhost:8765/_tests/apercu-tablette.html"
+```
+
+puis convertir `apercu.png` en JPEG (qualité 88 environ) vers `images/tablette-og.jpg`.
+
 ## Vérification manuelle
 
 Lancer `python -m http.server 8765` et ouvrir `http://localhost:8765/_tests/site.html` ou `http://localhost:8765/_tests/tablette.html`.

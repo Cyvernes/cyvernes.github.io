@@ -1170,6 +1170,39 @@
             page = await openTablet('?lang=fr&graph=8-zzzzzzzz', 'fr');
             assert(page.querySelector('#tab-duo').getAttribute('aria-selected') === 'true', 'Lien invalide mal géré.');
         });
+        await test('Partage sur téléphone : image du résultat jointe ; aperçu des liens (balises et image)', async () => {
+            const page = await openTablet('?lang=fr&graph=9-abc12', 'fr');
+            const view = frame.contentWindow;
+            // Simulated phone: coarse pointer and native share menu accepting files.
+            const media = view.matchMedia.bind(view);
+            view.matchMedia = query => query.includes('pointer: coarse') ? { matches: true, addEventListener() {}, removeEventListener() {} } : media(query);
+            let shared = null;
+            Object.defineProperty(view.navigator, 'canShare', { configurable: true, value: data => Boolean(data?.files?.length) });
+            Object.defineProperty(view.navigator, 'share', { configurable: true, value: async data => { shared = data; } });
+            const { light, drag } = game();
+            const exercise = view.CausalTablet.createRandomExercise(parseInt('abc12', 36), 9);
+            exercise.nodes.forEach(to => exercise.parents[to].forEach(from => drag(from, light(to))));
+            page.querySelector('#check-edges').click();
+            // The image is drawn and encoded in real time, while the test runs in virtual time: retry.
+            for (let attempt = 0; attempt < 30 && !shared?.files; attempt++) {
+                await wait(100);
+                page.querySelector('#share-result').click();
+                await wait(0);
+            }
+            assert(shared && shared.url.includes('graph=9-abc12') && shared.text.includes('J’ai trouvé toutes les flèches'), 'Partage natif non appelé.');
+            assert(shared.files?.length === 1 && shared.files[0].type === 'image/jpeg' && shared.files[0].size > 10000, 'Image du résultat non jointe.');
+            // Before any success, the share menu gets no image.
+            shared = null;
+            page.querySelector('#new-graph').click();
+            page.querySelector('#share-graph').click();
+            await wait(0);
+            assert(shared && !shared.files, 'Image jointe sans résultat.');
+            // Link preview: tags and image.
+            const image = page.querySelector('meta[property="og:image"]')?.content;
+            assert(image === 'https://cyvernes.github.io/images/tablette-og.jpg' && !page.querySelector('meta[property="og:url"]'), 'Balises d’aperçu incorrectes.');
+            const response = await fetch('../images/tablette-og.jpg');
+            assert(response.ok && response.headers.get('content-type').startsWith('image/jpeg') && (await response.blob()).size < 300000, 'Image d’aperçu absente ou trop lourde.');
+        });
         await test('Langue au chargement : adresse, puis choix mémorisé, puis langue du navigateur', async () => {
             let page = await openTablet('', 'en');
             assert(page.documentElement.lang === 'en' && new URL(frame.contentWindow.location.href).searchParams.get('lang') === 'en', 'Choix « en » du site ignoré.');

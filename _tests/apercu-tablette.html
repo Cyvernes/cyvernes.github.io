@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Image d'aperçu de la tablette</title>
+<style>html, body { margin: 0; background: #111f32; } canvas { display: block; }</style>
+<script src="../tablette-card.js"></script>
+</head>
+<body>
+<!-- Génère images/tablette-og.jpg (aperçu des liens vers la tablette, sans texte) :
+     voir « Image d'aperçu » dans README.md. -->
+<canvas id="card" width="1200" height="630"></canvas>
+<script>
+    TabletCard.drawCard(document.getElementById('card').getContext('2d'), 1200, 630);
+</script>
+</body>
+</html>

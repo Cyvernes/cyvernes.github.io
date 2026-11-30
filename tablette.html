@@ -6,6 +6,21 @@
     <meta name="color-scheme" content="only dark">
     <meta name="description" content="Expérimentez sur une tablette causale numérique : intervenez sur les boutons, observez les effets et reconstituez le graphe causal." data-i18n-content="page-description">
     <meta name="theme-color" content="#111f32">
+    <!-- Aperçu des liens partagés (même image pour tous : le site est statique).
+         Pas de og:url : certaines applications l'utiliseraient comme lien et perdraient ?graph=… -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="La tablette causale · Clément Yvernes">
+    <meta property="og:description" content="Expérimentez sur une tablette causale numérique : intervenez sur les boutons, observez les effets et reconstituez le graphe causal.">
+    <meta property="og:image" content="https://cyvernes.github.io/images/tablette-og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Boutons lumineux de la tablette causale, certains allumés ou en intervention">
+    <meta property="og:site_name" content="Clément Yvernes">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://cyvernes.github.io/images/tablette-og.jpg">
+    <meta name="twitter:image:alt" content="Boutons lumineux de la tablette causale, certains allumés ou en intervention">
     <title>La tablette causale · Clément Yvernes</title>
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
@@ -40,6 +55,7 @@
     </script>
     <script src="tablette-model.js" defer></script>
     <script src="tablette-translations.js" defer></script>
+    <script src="tablette-card.js" defer></script>
     <script src="tablette.js" defer></script>
 </head>
 <body>

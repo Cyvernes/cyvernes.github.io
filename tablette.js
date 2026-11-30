@@ -275,14 +275,50 @@
     }
 
     // Phones open their share menu; elsewhere the message and link are copied.
+    // Image of the result (time, exercise, no arrows), attached to the share menu on phones.
+    // It is drawn as soon as the result appears: the share menu must open right after the tap.
+    let resultImage = null;
+    let resultImageToken = 0;
+    function prepareResultImage(text) {
+        resultImage = null;
+        const token = ++resultImageToken;
+        if (typeof TabletCard === 'undefined' || typeof File === 'undefined' || !navigator.canShare
+            || !window.matchMedia('(pointer: coarse)').matches) return;
+        const fonts = document.fonts?.load
+            ? Promise.all([document.fonts.load('700 170px Inter'), document.fonts.load('600 38px Inter')]) : Promise.resolve();
+        fonts.catch(() => {}).then(() => {
+            if (token !== resultImageToken) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 630;
+            TabletCard.drawCard(canvas.getContext('2d'), 1200, 630, text);
+            canvas.toBlob(blob => {
+                if (!blob || token !== resultImageToken) return;
+                const file = new File([blob], 'tablette-causale.jpg', { type: 'image/jpeg' });
+                if (navigator.canShare({ files: [file] })) resultImage = file;
+            }, 'image/jpeg', .9);
+        });
+    }
+
     async function share(button) {
         const { url, text } = shareData();
         if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            const data = { title: lookup('title') ?? document.title, text, url };
+            const withImage = resultImage && session().feedback?.correct === true && activeExercise.timed;
             try {
-                await navigator.share({ title: lookup('title') ?? document.title, text, url });
+                await navigator.share(withImage ? { ...data, files: [resultImage] } : data);
                 return;
             } catch (error) {
                 if (error?.name === 'AbortError') return;
+                // Some apps refuse files: share the text and link alone.
+                if (withImage) {
+                    try {
+                        await navigator.share(data);
+                        return;
+                    } catch (retryError) {
+                        if (retryError?.name === 'AbortError') return;
+                    }
+                }
             }
         }
         let copied = false;
@@ -993,6 +1029,13 @@
                     if (typeof best === 'number') addMark(t('mark-best', { time: formatTime(best) }));
                 }
                 if (target !== null) addMark(`${t('mark-target', { time: formatTime(target) })}${beatTarget ? ' ✓' : ''}`, beatTarget ? 'is-beaten' : '');
+                prepareResultImage({
+                    label: activeExercise.id === 'daily' ? t('challenge-date', { date: challengeDate(activeExercise.seed) })
+                        : `${exerciseText(activeExercise, 'label')} · ${t('card-buttons', { size: activeExercise.nodes.length })}`,
+                    time,
+                    highlight: beaten ? t('result-record') : null,
+                    footer: `${t('title')} · cyvernes.github.io`
+                });
                 const big = element('p', 'result-time', time);
                 big.setAttribute('aria-hidden', 'true');
                 ui.feedback.append(heading, big);
