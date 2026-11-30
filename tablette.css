@@ -204,8 +204,9 @@ h3 { color: #e5edf8; font-size: 18px; margin: 0; }
     #exercise-timer { font-size: 15px; font-weight: 650; }
     .best-time { font-size: 11px; }
     .random-controls { flex-wrap: nowrap; align-items: center; gap: 6px; }
-    #new-graph, #share-graph { min-width: 44px; padding: 8px; margin-left: 0; }
-    #new-graph > .new-graph-icon { margin-right: 0; font-size: 18px; }
+    /* Boutons icône : carrés de 44 px, comme les boutons 7 / 9 / 12 */
+    #new-graph, #share-graph { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; padding: 0; margin-left: 0; line-height: 1; }
+    #new-graph > .new-graph-icon { margin-right: 0; font-size: 18px; line-height: 1; }
     #share-graph .button-icon { margin-right: 0; }
     #share-graph { order: 3; }
 
