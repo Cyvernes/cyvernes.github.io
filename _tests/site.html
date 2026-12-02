@@ -196,10 +196,10 @@
                 await load('', language, width, height);
                 scrollTo(0);
                 assert(activeLink() === '#home', `${width}px : accueil non souligné (${activeLink()}).`);
-                scrollTo(doc.getElementById('conferences').offsetTop);
-                assert(activeLink() === '#conferences', `${width}px : section du milieu (${activeLink()}).`);
+                scrollTo(doc.getElementById('software').offsetTop);
+                assert(activeLink() === '#software', `${width}px : section du milieu (${activeLink()}).`);
                 scrollTo(doc.documentElement.scrollHeight);
-                assert(activeLink() === '#about', `${width}px ${language} : « À propos » non souligné en bas (${activeLink()}).`);
+                assert(activeLink() === '#responsibilities', `${width}px ${language} : « Médiation » non soulignée en bas (${activeLink()}).`);
             }
         });
 

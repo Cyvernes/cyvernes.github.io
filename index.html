@@ -115,12 +115,11 @@
             </div>
             <ul id="main-menu" class="nav-menu">
                 <li class="nav-item"><a href="#home" class="nav-link" data-lang="nav-home">Home</a></li>
+                <li class="nav-item"><a href="#about" class="nav-link" data-lang="menu-about">About</a></li>
                 <li class="nav-item"><a href="#publications" class="nav-link" data-lang="menu-publications">Publications</a></li>
-                <li class="nav-item"><a href="#conferences" class="nav-link" data-lang="menu-conferences">Presentations</a></li>
-                <li class="nav-item"><a href="#responsibilities" class="nav-link" data-lang="menu-outreach">Outreach</a></li>
                 <li class="nav-item"><a href="#software" class="nav-link" data-lang="menu-software">Software</a></li>
                 <li class="nav-item"><a href="#teaching" class="nav-link" data-lang="menu-teaching">Teaching</a></li>
-                <li class="nav-item"><a href="#about" class="nav-link" data-lang="menu-about">About</a></li>
+                <li class="nav-item"><a href="#responsibilities" class="nav-link" data-lang="menu-outreach">Outreach</a></li>
             </ul>
             <div class="nav-right">
                 <div class="language-switcher">
@@ -177,10 +176,40 @@
         </div>
     </section>
 
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title" data-lang="about-title">About me</h2>
+            <div class="cv-content">
+                <p data-lang="about-phd">I started my PhD in computer science and applied mathematics at <a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a> in September 2024. I work in the <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> team at the <a href="https://www.liglab.fr/">Grenoble Informatics Laboratory</a> (LIG) under the supervision of <a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, <a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> and <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.</p>
+                <p data-lang="about-research">We can estimate a causal effect from observational data only if it is identifiable. Standard methods for checking identifiability generally assume we know the full causal graph. In practice, we often know only part of the system’s causal structure. Which causal effects can we identify with that limited knowledge, and how?</p>
+                <ul class="credit-list">
+                    <li data-lang="about-topic-abstractions"><strong>Identifying causal effects from causal abstractions.</strong> In graphs where each node represents a cluster of variables, we extend do-calculus to arbitrary variable clusterings (<a href="#yvernes2025relaxing">NeurIPS 2025</a>). In summary causal graphs of time series, we characterize which causal effects can be identified by adjustment (<a href="#yvernes2025complete">UAI 2025</a>).</li>
+                    <li data-lang="about-topic-reasoning"><strong>Understanding causal reasoning in causal abstractions.</strong> We introduced derivation graphs to better understand how the rules of do-calculus combine and interact in causal reasoning (<a href="#yvernes2026unveiling">ICML 2026</a>, <a href="#lig-causaforge">lig-causaforge</a>). Building on this analysis, we established a hierarchy of identification methods for collections of graphs compatible with the same causal abstraction. This hierarchy clarifies how causal effects can be identified from a causal abstraction and helps highlight gaps in the literature (<a href="#yvernes2026identifiability">preprint, 2026</a>).</li>
+                </ul>
+                <p data-lang="about-outreach">I value <a href="#responsibilities">science outreach</a> and welcome opportunities to discuss my research with the public.</p>
+                <h3 data-lang="formation-title">Education</h3>
+                <ul class="credit-list">
+                    <li data-lang="formation-1">Engineering degree (diplôme d’ingénieur), Centrale Lyon, 2024</li>
+                    <li data-lang="formation-2">ENS de Lyon Diploma, 2024</li>
+                    <li data-lang="formation-3">Master’s in Computer Science, ENS de Lyon, 2024</li>
+                </ul>
+                <h3 data-lang="cv-service">Academic service</h3>
+                <ul class="credit-list">
+                    <li><span data-lang="cv-reviewer">Reviewer:</span> NeurIPS, ICML, AISTATS, UAI, <cite>Journal of Causal Inference</cite>.</li>
+                    <li><span data-lang="cv-maintenance">Maintenance and development of the</span> <a href="https://lig-aptikal.imag.fr/" data-lang="cv-aptikal">APTIKAL team website</a>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
     <section id="publications" class="publications">
         <div class="container">
-            <h2 class="section-title" data-lang="publications-title">Publications</h2>
+            <h2 class="section-title" data-lang="pubpres-title">Publications &amp; presentations</h2>
+            <h3 class="section-subtitle" data-lang="publications-title">Publications</h3>
             <div class="publications-list" id="publications-container">
+            </div>
+            <h3 id="conferences" class="section-subtitle" data-lang="conferences-title">Presentations</h3>
+            <div class="conferences-list" id="conferences-container">
             </div>
         </div>
     </section>
@@ -188,10 +217,42 @@
     <div id="modals-container">
     </div>
 
-    <section id="conferences" class="conferences">
+    <section id="software" class="content-section">
         <div class="container">
-            <h2 class="section-title" data-lang="conferences-title">Presentations</h2>
-            <div class="conferences-list" id="conferences-container">
+            <h2 class="section-title" data-lang="software-title">Software &amp; projects</h2>
+            <article id="lig-causaforge" class="content-card">
+                <h3><a class="card-title-link" href="https://lig-causaforge.imag.fr/" target="_blank" rel="noopener">lig-causaforge<span class="external-arrow" aria-hidden="true">↗</span></a></h3>
+                <p data-lang="causaforge-description">This web application lets you edit a causal graph, identify causal effects and visualise derivation graphs.</p>
+                <p>
+                    <span data-lang="causaforge-credit-before">Supervision of the internships of</span>
+                    <a href="#stage-younes">Younes Hlal</a>
+                    <span data-lang="causaforge-credit-and">and</span>
+                    <a href="#stage-amine">Amine Lahmouz</a><span data-lang="causaforge-credit-after">, who did most of the development.</span>
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section id="teaching" class="teaching">
+        <div class="container">
+            <h2 class="section-title" data-lang="nav-teaching">Teaching &amp; supervision</h2>
+            <div class="teaching-content">
+                <h3 class="section-subtitle" data-lang="courses-title">Courses</h3>
+                <div class="publications-list" id="teaching-container">
+                </div>
+                <h3 id="internships" class="section-subtitle" data-lang="internships-title">Internship supervision</h3>
+                <ul class="internship-list">
+                    <li id="stage-younes">
+                        <strong>Younes Hlal</strong> (<span data-lang="stage-younes-level">2nd-year undergraduate at Université Grenoble Alpes</span>) &middot;
+                        <span data-lang="stage-younes-topic">Causal identification algorithms in Python</span> &middot;
+                        <a href="#lig-causaforge">lig-causaforge</a>
+                    </li>
+                    <li id="stage-amine">
+                        <strong>Amine Lahmouz</strong> (<span data-lang="stage-amine-level">2nd-year engineering student, Ensimag</span>) &middot;
+                        <span data-lang="stage-amine-topic">Web interface for causal identification</span> &middot;
+                        <a href="#lig-causaforge">lig-causaforge</a>
+                    </li>
+                </ul>
             </div>
         </div>
     </section>
@@ -227,68 +288,6 @@
                         <a href="tablette.html" data-lang="tablet-cta">Try the online version</a>
                     </div>
                 </article>
-            </div>
-        </div>
-    </section>
-
-    <section id="software" class="content-section">
-        <div class="container">
-            <h2 class="section-title" data-lang="software-title">Software and projects</h2>
-            <article id="lig-causaforge" class="content-card">
-                <h3><a class="card-title-link" href="https://lig-causaforge.imag.fr/" target="_blank" rel="noopener">lig-causaforge<span class="external-arrow" aria-hidden="true">↗</span></a></h3>
-                <p data-lang="causaforge-description">This web application lets you edit a causal graph, identify causal effects and visualise derivation graphs.</p>
-                <p>
-                    <span data-lang="causaforge-credit-before">Supervision of the internships of</span>
-                    <a href="#stage-younes">Younes Hlal</a>
-                    <span data-lang="causaforge-credit-and">and</span>
-                    <a href="#stage-amine">Amine Lahmouz</a><span data-lang="causaforge-credit-after">, who did most of the development.</span>
-                </p>
-            </article>
-        </div>
-    </section>
-
-    <section id="teaching" class="teaching">
-        <div class="container">
-            <h2 class="section-title" data-lang="nav-teaching">Teaching &amp; supervision</h2>
-            <div class="teaching-content">
-                <h3 class="section-subtitle" data-lang="courses-title">Courses</h3>
-                <div class="publications-list" id="teaching-container">
-                </div>
-                <h3 id="internships" class="section-subtitle" data-lang="internships-title">Internship supervision</h3>
-                <ul class="internship-list">
-                    <li id="stage-younes">
-                        <strong>Younes Hlal</strong> &middot;
-                        <span data-lang="stage-younes-topic">Causal identification algorithms in Python</span> &middot;
-                        <a href="#lig-causaforge">lig-causaforge</a>
-                    </li>
-                    <li id="stage-amine">
-                        <strong>Amine Lahmouz</strong> &middot;
-                        <span data-lang="stage-amine-topic">Web interface for causal identification</span> &middot;
-                        <a href="#lig-causaforge">lig-causaforge</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <section id="about" class="about">
-        <div class="container">
-            <h2 class="section-title" data-lang="about-title">About</h2>
-            <div class="cv-content">
-                <p data-lang="about-research">I am a PhD student at <a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a>, in the <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> team of the <a href="https://www.liglab.fr/">Grenoble Informatics Laboratory</a> (LIG). My work focuses on causal inference when the causal structure is only partially known, for instance through a summary graph or an abstraction. More specifically, I study the identification of causal effects: determining when the effect of an intervention can be computed from observed data.</p>
-                <h3 data-lang="doctorate-title">PhD</h3>
-                <p data-lang="cv-doctorate">PhD in computer science and applied mathematics, Université Grenoble Alpes (APTIKAL, LIG), ongoing since 2024. Supervisors: <a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, <a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> and <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.</p>
-                <h3 data-lang="formation-title">Education</h3>
-                <ul class="credit-list">
-                    <li data-lang="formation-1">Generalist Engineer, Centrale Lyon, 2024</li>
-                    <li data-lang="formation-2">ENS de Lyon Diploma, 2024</li>
-                    <li data-lang="formation-3">Master’s in Computer Science, ENS de Lyon, 2024</li>
-                </ul>
-                <h3 data-lang="cv-service">Academic service</h3>
-                <ul class="credit-list">
-                    <li><span data-lang="cv-reviewer">Reviewer:</span> NeurIPS, ICML, AISTATS, UAI, <cite>Journal of Causal Inference</cite>.</li>
-                    <li><span data-lang="cv-maintenance">Maintenance and development of the</span> <a href="https://lig-aptikal.imag.fr/" data-lang="cv-aptikal">APTIKAL team website</a>.</li>
-                </ul>
             </div>
         </div>
     </section>

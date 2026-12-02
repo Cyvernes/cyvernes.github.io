@@ -190,7 +190,7 @@ main > section:not(.hero) {
     background: var(--bg-white);
 }
 
-/* Alternance blanc / gris clair : Publications blanc, Présentations gris, etc. */
+/* Alternance blanc / gris clair : À propos blanc, Publications gris, etc. */
 main > section:not(.hero):nth-of-type(odd) {
     background: var(--section-alt);
 }
@@ -697,6 +697,10 @@ main > section:not(.hero):nth-of-type(odd) {
     margin-bottom: 0.65rem;
 }
 
+.cv-content .credit-list + p {
+    margin-top: 0.65rem;
+}
+
 .content-card .card-meta {
     color: var(--text-light);
     font-size: 0.91rem;
@@ -767,7 +771,7 @@ main > section:not(.hero):nth-of-type(odd) {
 
 /* Largeur de lecture limitée, mais alignée à gauche comme le reste */
 .cv-content {
-    max-width: 72ch;
+    max-width: 74ch;
 }
 
 .cv-content h3 {

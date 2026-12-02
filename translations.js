@@ -16,7 +16,6 @@ const translations = {
         // Menu et bouton de langue
         'nav-home': 'Accueil',
         'menu-publications': 'Publications',
-        'menu-conferences': 'Présentations',
         'menu-outreach': 'Médiation',
         'menu-software': 'Logiciels',
         'menu-teaching': 'Enseignement',
@@ -31,7 +30,8 @@ const translations = {
         'hero-affiliation': 'Doctorant dans l’équipe APTIKAL du Laboratoire d’informatique de Grenoble (LIG), à l’Université Grenoble Alpes.',
         'hero-question': 'Comment raisonner causalement avec des connaissances incomplètes ?',
 
-        // Publications (publications.js)
+        // Publications et présentations (publications.js, conferences.js)
+        'pubpres-title': 'Publications et présentations',
         'publications-title': 'Publications',
         'pub-identifiability-status': 'Prépublication · En cours d’évaluation au <cite>Journal of Causal Inference</cite>',
         'workshop-venue': 'Atelier CAR à UAI',
@@ -86,14 +86,18 @@ const translations = {
         'courses-title': 'Cours',
         'course-page': 'Page du cours',
         'internships-title': 'Encadrement de stages',
+        'stage-younes-level': 'étudiant en L2 à l’Université Grenoble Alpes',
         'stage-younes-topic': 'Algorithmes d’identification causale en Python',
+        'stage-amine-level': 'élève ingénieur en 2<sup>e</sup> année à l’Ensimag',
         'stage-amine-topic': 'Interface web pour l’identification causale',
 
         // À propos
         'about-title': 'À propos',
-        'about-research': 'Je suis doctorant à l’<a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a>, dans l’équipe <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> du <a href="https://www.liglab.fr/">Laboratoire d’informatique de Grenoble</a> (LIG). Mes travaux portent sur l’inférence causale lorsque la structure causale n’est connue qu’en partie, par exemple sous la forme d’un graphe résumé ou d’une abstraction. Je m’intéresse plus particulièrement à l’identification d’effets causaux : déterminer quand l’effet d’une intervention peut être calculé à partir de données observées.',
-        'doctorate-title': 'Doctorat',
-        'cv-doctorate': 'Doctorat en informatique et mathématiques appliquées, Université Grenoble Alpes (APTIKAL, LIG), en cours depuis 2024. Encadrement : <a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, <a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> et <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.',
+        'about-phd': 'Depuis septembre 2024, je suis doctorant en informatique et mathématiques appliquées à l’<a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a>, dans l’équipe <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> du <a href="https://www.liglab.fr/">Laboratoire d’informatique de Grenoble</a> (LIG), sous la direction d’<a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, d’<a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> et de <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.',
+        'about-research': 'Pour estimer l’effet d’une intervention à partir de données observationnelles, il faut d’abord pouvoir exprimer cet effet en fonction de quantités observables. Les méthodes d’identification s’appuient généralement sur le graphe causal complet du système. En pratique, on ne connaît souvent que les grandes lignes des relations entre les variables. Quels effets causaux peut-on alors identifier, et comment les calculer ?',
+        'about-topic-abstractions': '<strong>Identifier des effets à partir d’une abstraction causale.</strong> Dans les graphes où chaque nœud représente un cluster de variables, nous étendons le do-calculus à toute partition des variables en clusters (<a href="#yvernes2025relaxing">NeurIPS 2025</a>). Dans les graphes causaux résumés de séries temporelles, nous caractérisons les effets identifiables par ajustement (<a href="#yvernes2025complete">UAI 2025</a>).',
+        'about-topic-reasoning': '<strong>Comprendre le raisonnement causal dans les abstractions causales.</strong> Nous avons introduit les graphes de dérivation pour mieux comprendre comment les règles du do-calculus se combinent et interagissent au cours d’un raisonnement causal (<a href="#yvernes2026unveiling">ICML 2026</a>, <a href="#lig-causaforge">lig-causaforge</a>). Cette analyse nous a permis de hiérarchiser les méthodes d’identification sur les collections de graphes compatibles avec une même abstraction causale. Cette hiérarchie aide à comprendre comment identifier des effets causaux à partir d’une abstraction causale et met en évidence des lacunes dans la littérature (<a href="#yvernes2026identifiability">prépublication, 2026</a>).',
+        'about-outreach': 'La <a href="#responsibilities">médiation scientifique</a> me tient à cœur et je saisis volontiers les occasions d’échanger avec le public autour de mes recherches.',
         'formation-title': 'Formation',
         'formation-1': 'Ingénieur généraliste, Centrale Lyon, 2024',
         'formation-2': 'Diplôme de l’ENS de Lyon, 2024',
@@ -110,7 +114,6 @@ const translations = {
         // Menu et bouton de langue
         'nav-home': 'Home',
         'menu-publications': 'Publications',
-        'menu-conferences': 'Presentations',
         'menu-outreach': 'Outreach',
         'menu-software': 'Software',
         'menu-teaching': 'Teaching',
@@ -125,7 +128,8 @@ const translations = {
         'hero-affiliation': 'PhD student in the APTIKAL team at the Grenoble Informatics Laboratory (LIG), Université Grenoble Alpes.',
         'hero-question': 'How can we reason about cause and effect when our knowledge is incomplete?',
 
-        // Publications (publications.js)
+        // Publications et présentations (publications.js, conferences.js)
+        'pubpres-title': 'Publications & presentations',
         'publications-title': 'Publications',
         'pub-identifiability-status': 'Preprint · Under review at the <cite>Journal of Causal Inference</cite>',
         'workshop-venue': 'CAR Workshop at UAI',
@@ -169,7 +173,7 @@ const translations = {
         'tablet-cta': 'Try the online version',
 
         // Logiciels et projets
-        'software-title': 'Software and projects',
+        'software-title': 'Software & projects',
         'causaforge-description': 'This web application lets you edit a causal graph, identify causal effects and visualise derivation graphs.',
         'causaforge-credit-before': 'Supervision of the internships of',
         'causaforge-credit-and': 'and',
@@ -180,16 +184,20 @@ const translations = {
         'courses-title': 'Courses',
         'course-page': 'Course page',
         'internships-title': 'Internship supervision',
+        'stage-younes-level': '2nd-year undergraduate at Université Grenoble Alpes',
         'stage-younes-topic': 'Causal identification algorithms in Python',
+        'stage-amine-level': '2nd-year engineering student, Ensimag',
         'stage-amine-topic': 'Web interface for causal identification',
 
         // À propos
-        'about-title': 'About',
-        'about-research': 'I am a PhD student at <a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a>, in the <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> team of the <a href="https://www.liglab.fr/">Grenoble Informatics Laboratory</a> (LIG). My work focuses on causal inference when the causal structure is only partially known, for instance through a summary graph or an abstraction. More specifically, I study the identification of causal effects: determining when the effect of an intervention can be computed from observed data.',
-        'doctorate-title': 'PhD',
-        'cv-doctorate': 'PhD in computer science and applied mathematics, Université Grenoble Alpes (APTIKAL, LIG), ongoing since 2024. Supervisors: <a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, <a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> and <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.',
+        'about-title': 'About me',
+        'about-phd': 'I started my PhD in computer science and applied mathematics at <a href="https://www.univ-grenoble-alpes.fr/">Université Grenoble Alpes</a> in September 2024. I work in the <a href="https://lig-aptikal.imag.fr/">APTIKAL</a> team at the <a href="https://www.liglab.fr/">Grenoble Informatics Laboratory</a> (LIG) under the supervision of <a href="https://lig-aptikal.imag.fr/~devijvee/">Émilie Devijver</a>, <a href="https://lig-aptikal.imag.fr/~gaussier/">Éric Gaussier</a> and <a href="https://sites.google.com/site/marianneclausel">Marianne Clausel</a>.',
+        'about-research': 'We can estimate a causal effect from observational data only if it is identifiable. Standard methods for checking identifiability generally assume we know the full causal graph. In practice, we often know only part of the system’s causal structure. Which causal effects can we identify with that limited knowledge, and how?',
+        'about-topic-abstractions': '<strong>Identifying causal effects from causal abstractions.</strong> In graphs where each node represents a cluster of variables, we extend do-calculus to arbitrary variable clusterings (<a href="#yvernes2025relaxing">NeurIPS 2025</a>). In summary causal graphs of time series, we characterize which causal effects can be identified by adjustment (<a href="#yvernes2025complete">UAI 2025</a>).',
+        'about-topic-reasoning': '<strong>Understanding causal reasoning in causal abstractions.</strong> We introduced derivation graphs to better understand how the rules of do-calculus combine and interact in causal reasoning (<a href="#yvernes2026unveiling">ICML 2026</a>, <a href="#lig-causaforge">lig-causaforge</a>). Building on this analysis, we established a hierarchy of identification methods for collections of graphs compatible with the same causal abstraction. This hierarchy clarifies how causal effects can be identified from a causal abstraction and helps highlight gaps in the literature (<a href="#yvernes2026identifiability">preprint, 2026</a>).',
+        'about-outreach': 'I value <a href="#responsibilities">science outreach</a> and welcome opportunities to discuss my research with the public.',
         'formation-title': 'Education',
-        'formation-1': 'Generalist Engineer, Centrale Lyon, 2024',
+        'formation-1': 'Engineering degree (diplôme d’ingénieur), Centrale Lyon, 2024',
         'formation-2': 'ENS de Lyon Diploma, 2024',
         'formation-3': 'Master’s in Computer Science, ENS de Lyon, 2024',
         'cv-service': 'Academic service',
